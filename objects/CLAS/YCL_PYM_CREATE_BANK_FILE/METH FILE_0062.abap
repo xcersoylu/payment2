@@ -69,9 +69,9 @@
                             sube_kodu = ls_bank_file-companybankinternalid+5(5)
                             hesap_no = ls_bank_file-companybankaccount
                             dolgu = space
-                            k_banka_kodu = COND #( WHEN ls_bank_file-iban <> space THEN ls_bank_file-iban(4) ELSE ls_bank_file-banknumber(4) )
-                            k_sube_kodu = COND #( WHEN ls_bank_file-iban <> space THEN ls_bank_file-iban+4(5) ELSE ls_bank_file-banknumber+4(5) )
-                            k_hesap_no =  COND #( WHEN ls_bank_file-iban <> space THEN ls_bank_file-iban+9(17) ELSE ls_bank_file-bankaccount )
+                            k_banka_kodu = ls_bank_file-banknumber(4)
+                            k_sube_kodu = ls_bank_file-banknumber+4(5)
+                            k_hesap_no =  ls_bank_file-bankaccount
                             sat_mus_no =  COND #( WHEN ls_bank_file-supplier IS INITIAL THEN ls_bank_file-customer ELSE ls_bank_file-supplier )
                             alıcı_adı = COND #( WHEN ls_bank_file-suppliername IS INITIAL THEN ls_bank_file-customername ELSE ls_bank_file-suppliername )
                             adres = space

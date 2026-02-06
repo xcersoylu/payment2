@@ -19,16 +19,16 @@
 
     DATA: ls_line(1000)        TYPE c,
           ls_detail            TYPE ty_detail,
-          lv_paymentamount(18),
+          lv_paymentamount(15),
           lv_space_length      TYPE i.
     DATA(lv_system_date) = cl_abap_context_info=>get_system_date(  ).
     DATA(lv_space) = get_space_character(  ).
     LOOP AT mt_bank_file INTO DATA(ls_bank_file).
       lv_paymentamount = ls_bank_file-paymentamount.
-      SHIFT lv_paymentamount RIGHT DELETING TRAILING space. TRANSLATE ls_detail-tutar USING ' 0'.
+      SHIFT lv_paymentamount RIGHT DELETING TRAILING space. TRANSLATE lv_paymentamount USING ' 0'.
       CLEAR ls_detail.
-      ls_detail = VALUE #( kb_kodu        = ls_bank_file-banknumber
-                         kb_sube_kodu     = ls_bank_file-bankbranch
+      ls_detail = VALUE #( kb_kodu        = ls_bank_file-banknumber(4)
+                         kb_sube_kodu     = ls_bank_file-banknumber+5(5)
                          kb_hesap_no      = ls_bank_file-bankaccount
                          islem_tarihi_gun = lv_system_date+6(2)
                          islem_tarihi_ay  = lv_system_date+4(2)

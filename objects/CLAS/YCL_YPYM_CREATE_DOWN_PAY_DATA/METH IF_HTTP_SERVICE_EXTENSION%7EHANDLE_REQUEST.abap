@@ -63,7 +63,8 @@
              bpbank~iban           AS supplieriban,
              bpbank~swiftcode      AS supplierswiftcode,
              bpbank~bankname       AS supplierbankname,
-             bank~bankbranch       AS supplierbankbranch
+             substring( bpbank~banknumber ,6,5 ) as supplierbankbranch
+*             bank~bankbranch       AS supplierbankbranch
       FROM @lt_supplier AS bsik
       INNER JOIN i_businesspartnerbank AS bpbank ON bpbank~businesspartner = bsik~supplier
       INNER JOIN i_bank_2 AS bank ON bank~bankcountry = bpbank~bankcountrykey
