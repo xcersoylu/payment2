@@ -20,6 +20,11 @@
                                                         iv_paymentnumber         = is_approve_status-paymentnumber
                                                         iv_approvergroupsequence = lv_approvergroupsequence ).
           IF lt_approvers IS NOT INITIAL.
+*sıradakinin onayına düşmesi için durumu WAITING ten INPROCESS e çekiliyor.
+    UPDATE ypym_t_approve
+       SET approvementstatus = @mc_inprocess
+       WHERE paymentnumber = @is_approve_status-paymentnumber
+        AND approvergroupsequence = @lv_approvergroupsequence.
             send_mail(
               iv_sender    = get_email( CONV #( cl_abap_context_info=>get_user_technical_name(  ) ) )
               it_recipient = VALUE #( FOR ls_recipient IN lt_approvers ( CORRESPONDING #( ls_recipient ) ) )
