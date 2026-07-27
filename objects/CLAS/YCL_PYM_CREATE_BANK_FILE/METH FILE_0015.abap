@@ -45,7 +45,7 @@
           ls_header            TYPE ty_header,
           ls_detail            TYPE ty_detail,
           ls_footer            TYPE ty_footer,
-          lv_paymentamount(18),
+          lv_paymentamount(21),
           lv_space_length      TYPE i.
     DATA(lv_system_date) = cl_abap_context_info=>get_system_date(  ).
     DATA(lv_space) = get_space_character(  ).
@@ -66,11 +66,12 @@
     REPLACE SECTION OFFSET 18 LENGTH 26 OF ls_line WITH ls_header-kurum_hesap_no."*-&Kurum Bankomat Hesap Numarasi
     REPLACE SECTION OFFSET 44 LENGTH 5  OF ls_line WITH ls_header-sube_kodu."*-&Sorumlu Sube Kodu
     APPEND INITIAL LINE TO rt_bank_file ASSIGNING FIELD-SYMBOL(<ls_bank_file>).
+    ls_line = ls_line && cl_abap_char_utilities=>cr_lf.
     <ls_bank_file> = ls_line.
 **********************************************************************
 *kalem
     LOOP AT mt_bank_file INTO DATA(ls_bank_file).
-      lv_paymentamount = ls_bank_file-paymentamount. TRANSLATE lv_paymentamount  USING '.,'. SHIFT lv_paymentamount RIGHT DELETING TRAILING space. TRANSLATE lv_paymentamount USING ' 0'.
+      lv_paymentamount = ls_bank_file-paymentamount. SHIFT lv_paymentamount RIGHT DELETING TRAILING space. TRANSLATE lv_paymentamount USING ' 0'.
       CLEAR ls_detail.
       ls_detail = VALUE #( kayit_tipi = |D|
                            odeme_tarihi = lv_system_date
@@ -144,13 +145,14 @@
       ENDIF.
 
       APPEND INITIAL LINE TO rt_bank_file ASSIGNING <ls_bank_file>.
+      ls_line = ls_line && cl_abap_char_utilities=>cr_lf.
       <ls_bank_file> = ls_line.
     ENDLOOP.
 
     CLEAR: ls_footer.
     ls_footer-kayit_tipi = |F|.
     ls_footer-banka_kodu = |0015|.
-*    ls_footer-adet_toplam = CONV numc06( |{ |{ lines( mt_bank_file ) }| ALPHA = IN }| ).
+    ls_footer-adet_toplam = CONV ypym_e_numc06( |{ |{ lines( mt_bank_file ) }| ALPHA = IN }| ).
     DATA(v_total) = REDUCE ypym_e_wrbtr( INIT val TYPE ypym_e_wrbtr FOR wa IN mt_bank_file NEXT val = val + wa-paymentamount ).
     ls_footer-tutar_toplam = v_total. SHIFT ls_footer-tutar_toplam RIGHT DELETING TRAILING space. TRANSLATE ls_footer-tutar_toplam USING ' 0'.
 
@@ -160,6 +162,7 @@
     REPLACE SECTION OFFSET 5  LENGTH 6  OF ls_line WITH ls_footer-adet_toplam."*-&Toplam İslem Adedi
     REPLACE SECTION OFFSET 11 LENGTH 21 OF ls_line WITH ls_footer-tutar_toplam."*-&Toplam İslem Tutari
     APPEND INITIAL LINE TO rt_bank_file ASSIGNING <ls_bank_file>.
+    ls_line = ls_line && cl_abap_char_utilities=>cr_lf.
     <ls_bank_file> = ls_line.
 
   ENDMETHOD.
